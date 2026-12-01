@@ -1,7 +1,6 @@
 package com.example.todoboard.service;
 
 import java.util.List;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +21,6 @@ import com.example.todoboard.model.principal.UserPrincipal;
 import com.example.todoboard.repo.CardRepo;
 import com.example.todoboard.repo.UserRepo;
 
-import jakarta.validation.Valid;
 
 @Service
 public class CardService {
