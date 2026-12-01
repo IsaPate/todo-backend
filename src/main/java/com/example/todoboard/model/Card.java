@@ -1,5 +1,7 @@
 package com.example.todoboard.model;
 
+import com.example.todoboard.model.dto.CardResponse;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -40,4 +42,14 @@ public class Card {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "board_id", nullable = false)
     private Board board;
+
+    public static Card setCardFromCardResponse(CardResponse cardResponse, Board board) {
+        return new Card(cardResponse.title(), cardResponse.description(), cardResponse.status(),
+                cardResponse.position(), board);
+    }
+
+    public static Card setCardFromExternalTodos(ExternalTodoCards card, Board board) {
+        return new Card(card.todo(), card.todo(), CardStatus.TODO,
+                1, board);
+    }
 }
