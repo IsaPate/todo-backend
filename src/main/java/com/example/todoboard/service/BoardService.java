@@ -3,9 +3,7 @@ package com.example.todoboard.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.hibernate.query.SortDirection;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
