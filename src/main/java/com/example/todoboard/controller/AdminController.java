@@ -38,7 +38,7 @@ public class AdminController {
         return this.usersService.deleteUser(userPrincipal.getUserId(), id);
     }
 
-    @DeleteMapping("/board/{id}")
+    @DeleteMapping("/boards/{id}")
     public ResponseEntity<Void> deleteBoard(
             @PathVariable Integer id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
