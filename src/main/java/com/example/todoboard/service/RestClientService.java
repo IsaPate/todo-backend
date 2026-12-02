@@ -37,29 +37,4 @@ public class RestClientService {
         return cards.todos();
     }
 
-    @Transactional
-    public List<Card> addBoardToCards(List<ExternalTodoCards> todos, Integer boardId, UserPrincipal userPrincipal) {
-
-        Board board = boardService.getEntityBoard(boardId, userPrincipal.getUserId());
-
-        List<Card> cards = todos.stream().map(
-                c -> {
-                    return Card.setCardFromExternalTodos(c, board);
-                }).collect(Collectors.toList());
-
-        return get(board, userPrincipal, cards);
-    }
-
-    private List<Card> get(Board board, UserPrincipal userPrincipal, List<Card> cardsResponse) {
-
-        List<Card> cardsFromBoard = board.getCards();
-
-        cardsFromBoard.addAll(cardsResponse);
-
-        for (int i = 0; i < cardsFromBoard.size(); i++) {
-
-            cardsFromBoard.get(i).setPosition(i);
-        }
-        return cardsFromBoard;
-    }
 }
