@@ -20,8 +20,6 @@ import com.example.todoboard.model.principal.UserPrincipal;
 import com.example.todoboard.repo.BoardRepo;
 import com.example.todoboard.repo.UserRepo;
 
-import jakarta.persistence.OrderBy;
-
 @Service
 public class BoardService {
     @Autowired
@@ -98,10 +96,10 @@ public class BoardService {
                     return Card.setCardFromExternalTodos(c, board);
                 }).collect(Collectors.toList());
 
-        return get(board, userPrincipal, cards);
+        return getUpdatedCardList(board, userPrincipal, cards);
     }
 
-    private List<Card> get(Board board, UserPrincipal userPrincipal, List<Card> cardsResponse) {
+    private List<Card> getUpdatedCardList(Board board, UserPrincipal userPrincipal, List<Card> cardsResponse) {
 
         List<Card> cardsFromBoard = board.getCards();
 
