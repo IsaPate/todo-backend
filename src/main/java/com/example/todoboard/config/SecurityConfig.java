@@ -63,6 +63,10 @@ public class SecurityConfig {
     public RestClient restClientConfig() {
         return RestClient
                 .builder()
+                .defaultHeaders(
+                        headers -> {
+                            headers.add("Content-Type", "application/json");
+                        })
                 .baseUrl("https://dummyjson.com")
                 .build();
 
