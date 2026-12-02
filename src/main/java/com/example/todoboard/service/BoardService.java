@@ -32,13 +32,14 @@ public class BoardService {
 
     private User getUserOrThrow(UserPrincipal userPrincipal) {
         return userRepo.findById(userPrincipal.getUserId())
-                .orElseThrow(() -> new UsernameNotFoundException("Not found"));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
     }
 
     public Board getEntityBoard(int id, int userId) {
         return this.boardRepo.findBoardByIdAndUserId(id, userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
     }
 
     @Transactional(readOnly = true)
