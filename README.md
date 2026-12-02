@@ -7,6 +7,7 @@ A REST API for a Kanban-style todo board. Users register, log in with JWT, and m
 - **Java 21**
 - **Spring Boot 4.1** (Web MVC, Data JPA, Validation, DevTools)
 - **Spring Security 7** with stateless **JWT** authentication ([jjwt](https://github.com/jwtk/jjwt) 0.12)
+- **RestClient** for calls to an external API ([DummyJSON](https://dummyjson.com))
 - **PostgreSQL** with **Hibernate**
 - **BCrypt** password hashing
 - **Lombok**
@@ -16,9 +17,10 @@ A REST API for a Kanban-style todo board. Users register, log in with JWT, and m
 
 - User registration and login. Login returns a JWT token.
 - JWT filter validates the `Authorization: Bearer <token>` header on every request.
-- Role-based access (`USER`, `ADMIN`).
+- Role-based access (`USER`, `ADMIN`). Admins can list all users and boards and delete any of them (see [Roles](#roles)).
 - Boards with Kanban columns (`TODO`, `IN_PROGRESS`, `DONE`).
 - Card ordering: moving, creating or deleting a card renumbers the affected columns, so positions stay gap-free (see [Card ordering](#card-ordering)).
+- Import todos from an external API into a board, 10 at a time (see [Importing todos](#importing-todos)).
 - Ownership checks: users can only access their own boards and cards.
 - Request validation with clear `400` errors.
 - DTOs for requests and responses, so entities are never exposed.
@@ -46,6 +48,31 @@ The service treats each column as an ordered list and renumbers it after every c
 If the requested position is larger than the column, the card goes to the end. Changes run in `@Transactional` service methods, so a move either fully succeeds or rolls back.
 
 Example: the `TODO` column holds `[A(0), B(1), C(2)]`. Moving `C` to position `0` gives `[C(0), A(1), B(2)]`.
+
+## Roles
+
+| Role | Can do |
+|------|--------|
+| `USER` | Full CRUD on their own boards and cards. Other users' data returns `404`. |
+| `ADMIN` | Everything a user can do, plus list all users and boards and delete any user or board. |
+
+Access to `/api/admin/**` is restricted to `ADMIN` in the security configuration. A request from a `USER` gets `403`.
+
+Deleting a user also deletes their boards and cards (cascade). An admin cannot delete their own account (`403`).
+
+To make an existing user an admin, set their role in the database:
+
+```sql
+UPDATE users SET user_role = 'ADMIN' WHERE username = 'random_username';
+```
+
+## Importing todos
+
+`POST /api/external-todos/board/{boardId}` fetches todos from the [DummyJSON todos API](https://dummyjson.com/docs/todos) with Spring's `RestClient` and saves them as cards in the board.
+
+- Each call imports 10 todos. They are created in the `TODO` column.
+- The `skip` query parameter selects the next batch: `?skip=0`, then `?skip=10`, and so on. It defaults to `0`.
+- The board must belong to the current user.
 
 ## API endpoints
 
@@ -78,6 +105,23 @@ Every endpoint except register and login needs `Authorization: Bearer <token>`.
 | PUT    | `/api/card/{id}` | Update a card, including moving it |
 | PATCH  | `/api/card/{id}` | Change only status and position |
 | DELETE | `/api/card/{id}` | Delete a card                   |
+
+### Import
+
+| Method | Endpoint                                       | Description                                  |
+|--------|------------------------------------------------|----------------------------------------------|
+| POST   | `/api/external-todos/board/{boardId}?skip=0`   | Import 10 external todos as cards in a board |
+
+### Admin (`ADMIN` role only)
+
+| Method | Endpoint                 | Description                                   |
+|--------|--------------------------|-----------------------------------------------|
+| GET    | `/api/admin/users`       | List all users with their roles               |
+| DELETE | `/api/admin/users/{id}`  | Delete a user with their boards and cards      |
+| GET    | `/api/admin/boards`      | List all boards of all users                  |
+| DELETE | `/api/admin/boards/{id}` | Delete any board                              |
+
+Admin deletes return `204` on success and `404` if the id does not exist.
 
 ### Example requests
 
