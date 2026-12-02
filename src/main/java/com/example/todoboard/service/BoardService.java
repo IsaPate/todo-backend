@@ -86,11 +86,22 @@ public class BoardService {
         return BoardResponse.from(finded);
     }
 
-    public void delete(int id, UserPrincipal userPrincipal) {
-        User user = getUserOrThrow(userPrincipal);
+    public ResponseEntity<Void> delete(int id, UserPrincipal userPrincipal) {
+        try {
+            if (id != userPrincipal.getUserId()) {
+                User user = getUserOrThrow(userPrincipal);
 
-        Board board = this.getEntityBoard(id, user.getId());
-        this.boardRepo.delete(board);
+                Board board = this.getEntityBoard(id, user.getId());
+                this.boardRepo.delete(board);
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+
     }
 
     @Transactional
@@ -119,4 +130,10 @@ public class BoardService {
         return cardsFromBoard;
     }
 
+    @Transactional
+    public ResponseEntity<List<BoardResponse>> getAllBoards() {
+        List<Board> boards = this.boardRepo.findAll();
+        List<BoardResponse> boardsResponse = boards.stream().map(BoardResponse::from).collect(Collectors.toList());
+        return new ResponseEntity<>(boardsResponse, HttpStatus.OK);
+    }
 }
