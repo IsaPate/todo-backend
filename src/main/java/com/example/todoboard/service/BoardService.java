@@ -1,5 +1,6 @@
 package com.example.todoboard.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import com.example.todoboard.model.Board;
@@ -48,15 +50,20 @@ public class BoardService {
     }
 
     @Transactional(readOnly = true)
-    public List<BoardResponse> getBoards(UserPrincipal userPrincipal) {
+    public ResponseEntity<List<BoardResponse>> getBoards(UserPrincipal userPrincipal) {
 
-        User user = getUserOrThrow(userPrincipal);
+        try {
+            User user = getUserOrThrow(userPrincipal);
 
-        List<Board> boards = this.boardRepo.findBoardsByUserId(user.getId());
-        // Sort.by(Sort.Direction.ASC, "id"
-        return boards.stream()
-                .map(BoardResponse::from)
-                .collect(Collectors.toList());
+            List<Board> boards = this.boardRepo.findBoardsByUserId(user.getId());
+            // Sort.by(Sort.Direction.ASC, "id"
+            return new ResponseEntity<>(boards.stream()
+                    .map(BoardResponse::from)
+                    .collect(Collectors.toList()), HttpStatus.OK);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
     }
 
     public BoardResponse create(BoardRequest boardRequest, UserPrincipal userPrincipal) {
