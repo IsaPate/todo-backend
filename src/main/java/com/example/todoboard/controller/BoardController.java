@@ -40,7 +40,7 @@ public class BoardController {
 
     @GetMapping("/boards")
     public ResponseEntity<List<BoardResponse>> getAllBoards(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        return new ResponseEntity<>(this.boardService.getBoards(userPrincipal), HttpStatus.OK);
+        return this.boardService.getBoards(userPrincipal);
     }
 
     @PostMapping("/board")
