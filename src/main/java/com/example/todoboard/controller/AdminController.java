@@ -42,7 +42,7 @@ public class AdminController {
     public ResponseEntity<Void> deleteBoard(
             @PathVariable Integer id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        return this.boardService.delete(id, userPrincipal);
+        return this.boardService.deleteAnyBoard(id);
     }
 
     @GetMapping("/boards")
