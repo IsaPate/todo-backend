@@ -24,14 +24,13 @@ public class RestClientService {
     @Autowired
     private RestClient restClient;
 
-    public List<ExternalTodoCards> getAllTodoCards() {
+    public List<ExternalTodoCards> getAllTodoCards(Integer skip) {
         ExternalTodos cards = restClient
                 .get()
-                .uri("/todos")
-                .headers(headers -> {
-                    // Add any required headers here, for example:
-                    headers.add("Content-Type", "application/json");
-                })
+                .uri(uriBuilder -> uriBuilder.path("/todos").queryParam("limit", 10)
+                        .queryParam("skip", skip)
+                        .queryParam("select", "todo")
+                        .build())
                 .retrieve()
                 .body(ExternalTodos.class);
 
