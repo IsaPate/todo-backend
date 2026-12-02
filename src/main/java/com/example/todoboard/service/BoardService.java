@@ -86,22 +86,18 @@ public class BoardService {
         return BoardResponse.from(finded);
     }
 
-    public ResponseEntity<Void> delete(int id, UserPrincipal userPrincipal) {
+    public ResponseEntity<Void> delete(int boardId, UserPrincipal userPrincipal) {
         try {
-            if (id != userPrincipal.getUserId()) {
-                User user = getUserOrThrow(userPrincipal);
+            User user = getUserOrThrow(userPrincipal);
 
-                Board board = this.getEntityBoard(id, user.getId());
-                this.boardRepo.delete(board);
-                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-            } else {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-            }
+            Board board = this.getEntityBoard(boardId, user.getId());
+            this.boardRepo.delete(board);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @Transactional
