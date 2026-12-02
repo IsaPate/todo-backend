@@ -41,7 +41,7 @@ public class ExternalTodosController {
 
             List<ExternalTodoCards> cards = restClientService.getAllTodoCards(skip);
 
-            List<Card> allCards = restClientService.addBoardToCards(cards, boardId, userPrincipal);
+            List<Card> allCards = boardService.addBoardToCards(cards, boardId, userPrincipal);
 
             return new ResponseEntity<>(allCards.stream().map(CardResponse::from).collect(Collectors.toList()),
                     HttpStatus.CREATED);
