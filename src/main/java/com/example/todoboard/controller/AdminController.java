@@ -12,34 +12,41 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.todoboard.model.dto.auth.UserResponse;
 import com.example.todoboard.model.dto.board.BoardResponse;
 import com.example.todoboard.service.BoardService;
+import com.example.todoboard.service.UserService;
 
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
 
     @Autowired
+    private UserService usersService;
+
+    @Autowired
     private BoardService boardService;
 
     @GetMapping("/users")
-    public String getAllUsers() {
-        return new String();
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return usersService.getAllUsers();
     }
 
     @DeleteMapping("/users/{id}")
-    public void deleteUser() {
+    public ResponseEntity<Void> deleteUser(@AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable Integer id) {
+        return this.usersService.deleteUser(userPrincipal.getUserId(), id);
     }
 
     @DeleteMapping("/board/{id}")
-    public void deleteBoard(
+    public ResponseEntity<Void> deleteBoard(
             @PathVariable Integer id,
             @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        this.boardService.delete(id, userPrincipal);
+        return this.boardService.delete(id, userPrincipal);
     }
 
     @GetMapping("/boards")
     public ResponseEntity<List<BoardResponse>> getAllBoards(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        return this.boardService.getBoards(userPrincipal);
+        return this.boardService.getAllBoards();
     }
 }
