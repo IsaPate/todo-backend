@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.crossstore.ChangeSetPersister.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -87,17 +88,12 @@ public class BoardService {
     }
 
     public ResponseEntity<Void> delete(int boardId, UserPrincipal userPrincipal) {
-        try {
-            User user = getUserOrThrow(userPrincipal);
+        User user = getUserOrThrow(userPrincipal);
 
-            Board board = this.getEntityBoard(boardId, user.getId());
-            this.boardRepo.delete(board);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        Board board = this.getEntityBoard(boardId, user.getId());
+        this.boardRepo.delete(board);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @Transactional
@@ -126,10 +122,18 @@ public class BoardService {
         return cardsFromBoard;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public ResponseEntity<List<BoardResponse>> getAllBoards() {
         List<Board> boards = this.boardRepo.findAll();
         List<BoardResponse> boardsResponse = boards.stream().map(BoardResponse::from).collect(Collectors.toList());
         return new ResponseEntity<>(boardsResponse, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Void> deleteAnyBoard(Integer boardId) {
+        Board b = this.boardRepo.findById(boardId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
+        this.boardRepo.delete(b);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
     }
 }
