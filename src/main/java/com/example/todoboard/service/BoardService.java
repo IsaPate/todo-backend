@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import com.example.todoboard.model.Board;
+import com.example.todoboard.model.Card;
+import com.example.todoboard.model.ExternalTodoCards;
 import com.example.todoboard.model.User;
 import com.example.todoboard.model.dto.board.BoardRequest;
 import com.example.todoboard.model.dto.board.BoardResponse;
@@ -84,6 +86,32 @@ public class BoardService {
 
         Board board = this.getEntityBoard(id, user.getId());
         this.boardRepo.delete(board);
+    }
+
+    @Transactional
+    public List<Card> addBoardToCards(List<ExternalTodoCards> todos, Integer boardId, UserPrincipal userPrincipal) {
+
+        Board board = getEntityBoard(boardId, userPrincipal.getUserId());
+
+        List<Card> cards = todos.stream().map(
+                c -> {
+                    return Card.setCardFromExternalTodos(c, board);
+                }).collect(Collectors.toList());
+
+        return get(board, userPrincipal, cards);
+    }
+
+    private List<Card> get(Board board, UserPrincipal userPrincipal, List<Card> cardsResponse) {
+
+        List<Card> cardsFromBoard = board.getCards();
+
+        cardsFromBoard.addAll(cardsResponse);
+
+        for (int i = 0; i < cardsFromBoard.size(); i++) {
+
+            cardsFromBoard.get(i).setPosition(i);
+        }
+        return cardsFromBoard;
     }
 
 }
