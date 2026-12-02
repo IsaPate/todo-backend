@@ -2,11 +2,9 @@ package com.example.todoboard.controller.third_party;
 
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.todoboard.model.Board;
 import com.example.todoboard.model.Card;
 import com.example.todoboard.model.ExternalTodoCards;
 import com.example.todoboard.model.dto.CardResponse;
-import com.example.todoboard.model.dto.board.BoardResponse;
 import com.example.todoboard.model.principal.UserPrincipal;
 import com.example.todoboard.service.BoardService;
 import com.example.todoboard.service.RestClientService;
@@ -17,13 +15,12 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api")
@@ -37,11 +34,12 @@ public class ExternalTodosController {
 
     @PostMapping("/external-todos/board/{boardId}")
     public ResponseEntity<List<CardResponse>> getExternalTodos(@PathVariable Integer boardId,
-            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestParam(defaultValue = "0") Integer skip) {
 
         try {
 
-            List<ExternalTodoCards> cards = restClientService.getAllTodoCards();
+            List<ExternalTodoCards> cards = restClientService.getAllTodoCards(skip);
 
             List<Card> allCards = restClientService.addBoardToCards(cards, boardId, userPrincipal);
 
