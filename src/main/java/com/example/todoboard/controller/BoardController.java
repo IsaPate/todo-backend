@@ -58,8 +58,8 @@ public class BoardController {
     }
 
     @DeleteMapping("/board/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteBoard(@PathVariable int id, @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        this.boardService.delete(id, userPrincipal);
+    public ResponseEntity<Void> deleteBoard(@PathVariable int id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        return this.boardService.delete(id, userPrincipal);
     }
 }
