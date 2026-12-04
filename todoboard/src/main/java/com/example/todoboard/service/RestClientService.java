@@ -19,13 +19,10 @@ public class RestClientService {
     @Autowired
     private RestClient restClient;
 
-    public List<ExternalTodoCards> getAllTodoCards(Integer skip) {
+    public List<ExternalTodoCards> getAllTodoCardsFromService(Integer skip, String token) {
         ExternalTodos cards = restClient
                 .get()
-                .uri(uriBuilder -> uriBuilder.path("/todos").queryParam("limit", 10)
-                        .queryParam("skip", skip)
-                        .queryParam("select", "todo")
-                        .build())
+                .header("Authorization", token)
                 .retrieve()
                 .body(ExternalTodos.class);
 
