@@ -3,6 +3,7 @@ package com.example.todoboard.config;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -60,15 +61,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    public RestClient restClientConfig() {
+    @LoadBalanced
+    public RestClient.Builder restClientBuilder() {
         return RestClient
-                .builder()
-                .defaultHeaders(
-                        headers -> {
-                            headers.add("Content-Type", "application/json");
-                        })
-                .baseUrl("https://dummyjson.com")
-                .build();
+                .builder();
+    }
 
+    @Bean
+    public RestClient restClient(RestClient.Builder resBuilder) {
+        return resBuilder
+                .baseUrl("http://external-todo")
+                .defaultHeader("Accept", "application/json")
+                .defaultHeader("Authorization", "Bearer token")
+                .build();
     }
 }
