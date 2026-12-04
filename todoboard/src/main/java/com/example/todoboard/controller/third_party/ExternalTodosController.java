@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -35,11 +36,12 @@ public class ExternalTodosController {
     @PostMapping("/external-todos/board/{boardId}")
     public ResponseEntity<List<CardResponse>> getExternalTodos(@PathVariable Integer boardId,
             @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestHeader("Authorization") String token,
             @RequestParam(defaultValue = "0") Integer skip) {
 
         try {
 
-            List<ExternalTodoCards> cards = restClientService.getAllTodoCards(skip);
+            List<ExternalTodoCards> cards = restClientService.getAllTodoCardsFromService(skip, token);
 
             List<Card> allCards = boardService.addBoardToCards(cards, boardId, userPrincipal);
 
