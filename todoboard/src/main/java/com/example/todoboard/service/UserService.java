@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import com.example.todoboard.exception.UserException;
 import com.example.todoboard.model.User;
 import com.example.todoboard.model.dto.auth.UserResponse;
 import com.example.todoboard.model.principal.UserPrincipal;
@@ -21,7 +21,7 @@ public class UserService {
 
     private User getUserOrThrow(Integer id) {
         return userRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new UserException(id));
     }
 
     public ResponseEntity<Void> deleteUser(UserPrincipal userPrincipal, Integer id) {
