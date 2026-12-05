@@ -46,7 +46,7 @@ public class AuthService {
     public LoginResponse login(UserRequest userRequest) {
 
         if (!userRepo.existsByUsername(userRequest.username())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Need to register first");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Need to register first");
         }
 
         User userDb = userRepo.findUserByUsername(userRequest.username()).orElseThrow(
@@ -58,7 +58,7 @@ public class AuthService {
         // this.passwordEncoder.encode(userRequest.password());
 
         if (!this.passwordEncoder.matches(userRequest.password(), hashed)) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Password do not match");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Password do not match");
         }
 
         String token = jwtService.generateToken(userDb.getUsername());
