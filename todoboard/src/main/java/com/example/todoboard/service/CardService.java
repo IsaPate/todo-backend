@@ -4,13 +4,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
+import com.example.todoboard.exception.MissingException;
 import com.example.todoboard.model.Board;
 import com.example.todoboard.model.Card;
 import com.example.todoboard.model.User;
@@ -20,7 +18,6 @@ import com.example.todoboard.model.dto.CardResponse;
 import com.example.todoboard.model.principal.UserPrincipal;
 import com.example.todoboard.repo.CardRepo;
 import com.example.todoboard.repo.UserRepo;
-
 
 @Service
 public class CardService {
@@ -36,12 +33,12 @@ public class CardService {
 
     private Card findCard(int id) {
         return this.cardRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Card not found"));
+                .orElseThrow(() -> new MissingException("Card", id));
     }
 
     private User getUserOrThrow(UserPrincipal userPrincipal) {
         return userRepo.findById(userPrincipal.getUserId())
-                .orElseThrow(() -> new UsernameNotFoundException("Not found"));
+                .orElseThrow(() -> new MissingException("User", userPrincipal.getUserId()));
     }
 
     private List<Card> sortCardsByPosition(List<Card> cards) {
@@ -76,7 +73,7 @@ public class CardService {
     public CardResponse findCardById(int id, UserPrincipal userPrincipal) {
         User user = getUserOrThrow(userPrincipal);
         Card card = this.cardRepo.findByIdAndBoardUserId(id, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "card not found"));
+                .orElseThrow(() -> new MissingException("Card", id));
         return CardResponse.from(card);
     }
 
@@ -108,7 +105,7 @@ public class CardService {
     public void delete(int id, UserPrincipal userPrincipal) {
         User user = getUserOrThrow(userPrincipal);
         Card card = this.cardRepo.findByIdAndBoardUserId(id, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "card not found"));
+                .orElseThrow(() -> new MissingException("Card", id));
 
         List<Card> cards = this.cardRepo.findAllCardsByBoardIdAndStatus(card.getBoard().getId(), card.getStatus());
         cards.remove(card);
@@ -168,7 +165,7 @@ public class CardService {
         User user = getUserOrThrow(userPrincipal);
 
         Card card = this.cardRepo.findByIdAndBoardUserId(id, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "card not found"));
+                .orElseThrow(() -> new MissingException("Card", id));
 
         card.setTitle(cardRequest.title());
         card.setDescription(cardRequest.description());
@@ -196,7 +193,7 @@ public class CardService {
         User user = getUserOrThrow(userPrincipal);
 
         Card card = cardRepo.findByIdAndBoardUserId(id, user.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Card not found"));
+                .orElseThrow(() -> new MissingException("Card", id));
 
         card.setPosition(cardPatchRequest.position());
         card.setStatus(cardPatchRequest.status());

@@ -132,7 +132,7 @@ public class BoardService {
 
     public ResponseEntity<Void> deleteAnyBoard(Integer boardId) {
         Board b = this.boardRepo.findById(boardId).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
+                () -> new MissingException("Board", boardId));
         this.boardRepo.delete(b);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
