@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
+import com.example.todoboard.exception.MissingException;
 import com.example.todoboard.model.Board;
 import com.example.todoboard.model.Card;
 import com.example.todoboard.model.ExternalTodoCards;
@@ -39,7 +40,7 @@ public class BoardService {
     public Board getEntityBoard(int id, int userId) {
         return this.boardRepo.findBoardByIdAndUserId(id, userId)
                 .orElseThrow(
-                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Board not found"));
+                        () -> new MissingException("Board", id));
     }
 
     @Transactional(readOnly = true)
