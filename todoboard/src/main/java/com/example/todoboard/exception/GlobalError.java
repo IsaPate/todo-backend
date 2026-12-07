@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalError {
 
-    @ExceptionHandler(UserException.class)
-    public ProblemDetail onUserNotFound(UserException e) {
+    @ExceptionHandler(MissingException.class)
+    public ProblemDetail onUserNotFound(MissingException e) {
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
