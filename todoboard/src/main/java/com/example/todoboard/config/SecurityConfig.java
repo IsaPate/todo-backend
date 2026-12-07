@@ -69,10 +69,10 @@ public class SecurityConfig {
 
     @Bean
     public RestClient restClient(RestClient.Builder resBuilder) {
+
         return resBuilder
                 .baseUrl("http://external-todo")
                 .defaultHeader("Accept", "application/json")
-                .defaultHeader("Authorization", "Bearer token")
                 .build();
     }
 }
